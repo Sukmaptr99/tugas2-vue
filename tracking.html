@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Delivery Order - SITTA UT</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/vue@2.6.14/dist/vue.js"></script>
+</head>
+<body>
+    <div id="app">
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="stok.html">Stok Bahan Ajar</a>
+            <a href="tracking.html">Tracking DO</a>
+        </nav>
+
+        <h2>Halaman Tracking Delivery Order (DO)</h2>
+
+        <div class="card">
+            <h3>Input Delivery Order Baru</h3>
+            <form @submit.prevent="tambahDO">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <div class="form-group">
+                        <label>Nomor DO (Otomatis Tergenerate):</label>
+                        <input type="text" :value="generateNextDONumber" disabled style="background-color: #eee; font-weight: bold;">
+                    </div>
+                    <div class="form-group">
+                        <label>NIM Mahasiswa:</label>
+                        <input type="text" v-model="formDO.nim">
+                        <span class="error-text" v-if="errors.nim">{{ errors.nim }}</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Mahasiswa:</label>
+                        <input type="text" v-model="formDO.nama">
+                        <span class="error-text" v-if="errors.nama">{{ errors.nama }}</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Ekspedisi:</label>
+                        <select v-model="formDO.ekspedisi">
+                            <option value="">-- Pilih Ekspedisi --</option>
+                            <option v-for="exp in pengirimanList" :value="exp.nama">{{ exp.nama }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Pilih Paket Bahan Ajar:</label>
+                        <select v-model="formDO.paketKode">
+                            <option value="">-- Pilih Paket --</option>
+                            <option v-for="p in paket" :value="p.kode">{{ p.kode }} - {{ p.nama }}</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Tanggal Kirim:</label>
+                        <input type="date" v-model="formDO.tanggalKirim">
+                    </div>
+                </div>
+
+                <div v-if="detailPaketTerpilih" style="background: #f0f4f8; padding: 15px; margin: 15px 0; border-left: 5px solid #002D62;">
+                    <h4>Detail Paket Terpilih:</h4>
+                    <p><strong>Nama Paket:</strong> {{ detailPaketTerpilih.nama }}</p>
+                    <p><strong>Isi Modul / Mata Kuliah:</strong></p>
+                    <ul>
+                        <li v-for="isi in detailPaketTerpilih.isi" :key="isi">{{ isi }}</li>
+                    </ul>
+                    <p><strong>Total Harga Paket:</strong> <span style="font-size: 18px; color: green; font-weight: bold;">Rp {{ detailPaketTerpilih.harga.toLocaleString() }}</span></p>
+                </div>
+
+                <button type="submit" style="margin-top: 10px;">Simpan Delivery Order</button>
+            </form>
+        </div>
+
+        <div class="card">
+            <h3>Daftar Tracking Delivery Order</h3>
+            <div v-for="(data, noDO) in trackingList" :key="noDO" style="border-bottom: 2px dashed #ccc; padding-bottom: 15px; margin-bottom: 15px;">
+                <div style="display: flex; justify-content: space-between; background: #e9ecef; padding: 8px;">
+                    <span><strong>No DO: {{ noDO }}</strong></span>
+                    <span class="badge bg-aman">{{ data.status }}</span>
+                </div>
+                <div style="margin-top: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 14px;">
+                    <p><strong>NIM / Nama:</strong> {{ data.nim }} - {{ data.nama }}</p>
+                    <p><strong>Ekspedisi:</strong> {{ data.ekspedisi }}</p>
+                    <p><strong>Tanggal Kirim:</strong> {{ data.tanggalKirim }}</p>
+                    <p><strong>Total Bayar:</strong> Rp {{ data.total.toLocaleString() }}</p>
+                </div>
+                
+                <div style="margin-top: 10px; font-size: 13px; background: #fafafa; padding: 8px;">
+                    <strong>Log Perjalanan:</strong>
+                    <ul>
+                        <li v-for="log in data.perjalanan" :key="log.waktu">
+                            <small style="color: gray;">{{ log.waktu }}</small> — {{ log.keterangan }}
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/tracking-app.js"></script>
+</body>
+</html>
